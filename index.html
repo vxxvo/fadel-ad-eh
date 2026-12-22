@@ -158,9 +158,19 @@ $("share").onclick=async()=>{
   g.fillStyle="#f5f5f7";g.font='500 48px "IBM Plex Sans Arabic",sans-serif';g.fillText("وانت؟ فاضلك قد إيه؟",540,1850);
   const img=new Image();img.src=c.toDataURL("image/png");img.alt="كارت المشاركة";$("card").replaceChildren(img);
   const d=await dl;
-  if(!window.claude){const a=document.createElement("a");a.href=img.src;a.download="my-weeks.png";a.textContent="حمّل الكارت";a.className="dl";$("card").append(a);$("cardMsg").textContent="";return}
-  if(!d){$("cardMsg").textContent="دوس مطوّل على الصورة أو خد سكرين شوت.";return}
-  c.toBlob(async b=>{try{await d.save({filename:"my-weeks.png",data:b});$("cardMsg").textContent="الكارت اتحفظ."}catch{$("cardMsg").textContent="ماتحفظش. دوس مطوّل على الصورة."}});
+  const blob=await new Promise(r=>c.toBlob(r,"image/png"));
+  if(!blob){$("cardMsg").textContent="دوس مطوّل على الصورة واحفظها.";return}
+  const file=new File([blob],"my-weeks.png",{type:"image/png"});
+  const btn=document.createElement("button");btn.type="button";btn.textContent="احفظ أو شارك الكارت";
+  btn.onclick=async()=>{
+    try{
+      if(d){await d.save({filename:file.name,data:blob})}
+      else if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]})}
+      else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;document.body.append(a);a.click();a.remove()}
+      $("cardMsg").textContent="لو الكارت ما ظهرش، دوس مطوّل على الصورة واحفظها.";
+    }catch(e){if(e.name!=="AbortError")$("cardMsg").textContent="ماتحفظش. دوس مطوّل على الصورة واحفظها."}
+  };
+  $("card").append(btn);
 };
 $("again").onclick=()=>location.reload();
 })();
