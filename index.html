@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فاضلك قد إيه؟</title>
+<meta name="claude:search" content="تطبيق عربي يسألك عن سنك وبلدك ويوريك اللي عدى من عمرك واللي فاضل تقريبًا على شكل أسابيع، مع كارت للمشاركة والتزام أسبوعي. حاسبة العمر، life in weeks.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--fg:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--hot:#e0311f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--fg:#f5f5f7;--mute:#98989d;--line:#38383a;--hot:#ff453a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--fg:#f5f5f7;--mute:#98989d;--line:#38383a;--hot:#ff453a;color-scheme:dark}
+*{box-sizing:inherit;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font:300 18px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:0 22px}
+section{padding:64px 0;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(36px,10vw,64px);line-height:1.3;font-weight:700;margin-bottom:12px}
+h2{font-size:28px;line-height:1.4;margin-bottom:12px}
+p{color:var(--mute)}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 16px;width:100%;margin:12px 0}
+button{font:500 18px "IBM Plex Sans Arabic",system-ui;background:var(--fg);color:var(--bg);border:0;border-radius:99px;padding:12px 28px;cursor:pointer;margin:8px 0 0 8px}
+button.alt{background:transparent;color:var(--fg);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.step{min-height:70vh;padding-top:14vh}
+.big{font-size:clamp(88px,30vw,180px);font-weight:700;line-height:1.1;color:var(--hot)}
+.num{font-size:40px;font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums;line-height:1.3}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}
+canvas,#card img{width:100%;display:block;margin-top:20px}
+input[type=range]{padding:0;border:0;accent-color:var(--hot)}
+small{display:block;font-size:14px;color:var(--mute);margin-top:20px}
+.in{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}.in.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.in{opacity:1;transform:none;transition:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="back" hidden><h2>عملت اللي قلت عليه؟</h2><p id="old"></p><button id="yes">عملتها</button><button id="no" class="alt">لسه</button><p id="backMsg" role="status"></p></section>
+<form id="f" novalidate>
+  <section class="step"><h1>عمرك بيخلص وانت بتقول «من بكرة».</h1><p>عندك كام سنة؟</p><input id="age" type="number" inputmode="numeric" aria-label="سنك"><button>التالي</button></section>
+  <section class="step" hidden><h1>عايش فين؟</h1><select id="country" aria-label="البلد"></select><select id="sex" aria-label="النوع"><option value="0">ذكر</option><option value="1">أنثى</option></select><button>التالي</button></section>
+  <section class="step" hidden><h1>وأهلك؟</h1><p>سن أبوك أو أمك، وبتشوفه كام مرة في الشهر. تقدر تعدّي السؤال.</p><input id="pa" type="number" inputmode="numeric" placeholder="سنه أو سنها" aria-label="سن الوالد أو الوالدة"><select id="ps" aria-label="الوالد أو الوالدة"><option value="0">أبويا</option><option value="1">أمي</option></select><input id="visits" type="number" inputmode="numeric" placeholder="مرات في الشهر" aria-label="مرات في الشهر"><button>وريني</button><button type="button" class="alt" id="skip">عدّي</button></section>
+  <p id="err" role="alert"></p>
+</form>
+<div id="out" hidden>
+<section class="in"><div class="big" id="pct"></div><h2 id="slap"></h2><p id="sub"></p><p id="lived"></p></section>
+<section class="in"><h2>حياتك بالأسابيع</h2><p>كل مربع أسبوع. الملوّن راح ومش راجع.</p><canvas id="grid" role="img"></canvas></section>
+<section class="in" id="left"><h2>اللي فاضل على المتوسط</h2><div class="row" id="stats"></div><p style="margin-top:28px">وبيقل دلوقتي، بالثانية:</p><div class="num" id="tick"></div></section>
+<section class="in" id="parent" hidden><h2 id="pt"></h2><p id="pp"></p></section>
+<section class="in" id="phoneBox"><h2>وموبايلك بياخد قد إيه؟</h2><label for="hrs">ساعات في اليوم: <b id="h"></b></label><input id="hrs" type="range" min="1" max="12" value="4"><div class="num" id="phone"></div><p>من اللي فاضل، ليل ونهار في الشاشة.</p></section>
+<section class="in"><h2>طب هتعمل إيه الأسبوع ده؟</h2><textarea id="goal" rows="2" aria-label="هدف الأسبوع" placeholder="مثلًا: أكلم حد وحشني"></textarea><button id="save">التزم بيها</button><p id="ok" role="status"></p></section>
+<section class="in"><h2>كارت للمشاركة</h2><button id="share">اعمل الكارت</button><button id="again" class="alt">ابدأ من الأول</button><div id="card"></div><p id="cardMsg" role="status"></p><small>ده متوسط إحصائي من الولادة (تقديرات الأمم المتحدة) مش ميعادك. الأعمار بيد الله، ولو عديت المراحل الأولى فالمتوقع غالبًا أكتر.</small></section>
+</div>
+</main>
+<script>
+(()=>{
+"use strict";
+// [male, female] life expectancy at birth, UN WPP estimates
+const DATA={"العالم":[71.2,76.4],"مصر":[70,74.4],"السعودية":[77.8,81.7],"الأردن":[76.2,80.6],"الجزائر":[75.5,78.3],"المغرب":[73.7,78.1]};
+const KEY="weekGoal", YEAR=31557600;
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString("ar-EG");
+const steps=[...document.querySelectorAll(".step")];
+let step=0, s=null, timer;
+for(const c in DATA) $("country").add(new Option(c,c));
+$("country").value="مصر";
+
+const calc=(age,life)=>{const left=Math.max(life-age,0);return{age,life,left,pct:age/life*100}};
+const slap=p=>p<25?"لسه في الأول. ودي بالظبط المرحلة اللي الناس بتضيّعها.":p<50?"«لسه بدري» خلصت صلاحيتها.":p<75?"عدّيت النص. مفيش بروفة تانية.":p<100?"الباقي أقل بكتير من اللي راح. بطّل تأجّل.":"انت عدّيت المتوسط. كل يوم زيادة مكسب.";
+
+const show=i=>{step=i;steps.forEach((el,n)=>el.hidden=n!==i);$("err").textContent="";const x=steps[i]?.querySelector("input,select");x?.focus()};
+
+$("f").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(step===0){const a=+$("age").value;if(!(a>=1&&a<=120)){$("err").textContent="اكتب سن من 1 لـ 120.";return}}
+  if(step<2)return show(step+1);
+  const pa=+$("pa").value, v=+$("visits").value;
+  if(!(pa>=15&&pa<=120&&v>0&&v<=100)){$("err").textContent="اكتب سن صحيح وعدد مرات، أو دوس «عدّي».";return}
+  render({pa,v});
+});
+$("skip").onclick=()=>render(null);
+
+function render(parent){
+  s=calc(+$("age").value,DATA[$("country").value][+$("sex").value]);
+  $("f").hidden=true;$("back").hidden=true;$("out").hidden=false;
+  $("left").hidden=$("phoneBox").hidden=!s.left;
+  $("pct").textContent=fmt(s.pct)+"٪";
+  $("slap").textContent=slap(s.pct);
+  $("sub").textContent=`المتوسط في اختيارك ${fmt(s.life)} سنة`+(s.left?`، وفاضلك عليه حوالي ${fmt(s.left)}.`:".");
+  $("lived").textContent=`ومش كله ضاع: انت عشت ${fmt(s.age)} صيف وحوالي ${fmt(s.age*1.03)} رمضان.`;
+  $("stats").innerHTML=[[s.left*52,"أسبوع"],[s.left*12,"شهر"],[s.left,"صيف"],[s.left*1.03,"رمضان تقريبًا"]].map(([n,t])=>`<div><div class="num">${fmt(n)}</div><p>${t}</p></div>`).join("");
+  $("parent").hidden=!parent;
+  if(parent){
+    const life=DATA[$("country").value][+$("ps").value], yrs=Math.min(life-parent.pa,s.left||Infinity);
+    $("pt").textContent=yrs>0?`فاضلك تشوفهم حوالي ${fmt(yrs*12*parent.v)} مرة.`:"كل مرة تشوفهم دلوقتي مكسب.";
+    $("pp").textContent="ده تقدير على المتوسط مش حكم. والرقم ده في إيدك تزوده: كلّمهم النهارده.";
+  }
+  draw($("grid"));phone();
+  clearInterval(timer);
+  const end=Date.now()+s.left*YEAR*1000, tick=()=>$("tick").textContent=fmt(Math.max(end-Date.now(),0)/1000);
+  tick();timer=setInterval(tick,1000);
+  scrollTo(0,0);
+}
+
+function paint(g,x,y,w,hot,line){
+  const cell=w/52, rows=Math.ceil(Math.max(s.life,s.age));
+  for(let i=0;i<rows*52;i++){g.fillStyle=i<s.age*52?hot:line;g.fillRect(x+w-(i%52+1)*cell,y+Math.floor(i/52)*cell,cell*.8,cell*.8)}
+  return rows*cell;
+}
+const color=n=>getComputedStyle(document.documentElement).getPropertyValue(n);
+function draw(c){
+  const w=c.clientWidth, h=Math.ceil(Math.max(s.life,s.age))*w/52, d=devicePixelRatio||1;
+  c.width=w*d;c.height=h*d;c.style.height=h+"px";
+  const g=c.getContext("2d");g.scale(d,d);paint(g,0,0,w,color("--hot"),color("--line"));
+  c.setAttribute("aria-label",`عدى ${fmt(s.age*52)} أسبوع`);
+}
+function phone(){const h=+$("hrs").value;$("h").textContent=fmt(h);$("phone").textContent=fmt(s.left*h/24*12)+" شهر"}
+$("hrs").oninput=phone;
+addEventListener("resize",()=>s&&draw($("grid")));
+
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add("on")),{threshold:.1});
+document.querySelectorAll(".in").forEach(el=>io.observe(el));
+
+const read=()=>{try{return localStorage.getItem(KEY)}catch{return null}};
+const old=read();
+if(old){$("back").hidden=false;$("old").textContent=old}
+$("yes").onclick=()=>{try{localStorage.removeItem(KEY)}catch{}$("backMsg").textContent="برافو. اختار واحدة جديدة.";$("yes").hidden=$("no").hidden=true};
+$("no").onclick=()=>{$("backMsg").textContent="لسه فيه وقت. خد أول خطوة النهارده.";$("yes").hidden=$("no").hidden=true};
+$("save").onclick=()=>{
+  const v=$("goal").value.trim();
+  if(!v){$("ok").textContent="اكتب الحاجة الأول.";return}
+  try{localStorage.setItem(KEY,v);$("ok").textContent="اتحفظت. لما ترجع هسألك عملتها ولا لأ."}catch{$("ok").textContent="مقدرتش أحفظها، اكتبها في ورقة."}
+};
+
+const dl=window.claude?.use?window.claude.use("downloads"):Promise.resolve(null);
+$("share").onclick=async()=>{
+  const c=document.createElement("canvas");c.width=1080;c.height=1920;
+  const g=c.getContext("2d");
+  g.fillStyle="#000";g.fillRect(0,0,1080,1920);
+  g.direction="rtl";g.textAlign="center";g.fillStyle="#f5f5f7";
+  g.font='700 72px "IBM Plex Sans Arabic",sans-serif';g.fillText("عدى من عمري "+fmt(s.pct)+"٪",540,160);
+  const h=Math.ceil(Math.max(s.life,s.age))*900/52, w=h>1500?900*1500/h:900;
+  paint(g,(1080-w)/2,240,w,"#ff453a","#38383a");
+  g.fillStyle="#f5f5f7";g.font='500 48px "IBM Plex Sans Arabic",sans-serif';g.fillText("وانت؟ فاضلك قد إيه؟",540,1850);
+  const img=new Image();img.src=c.toDataURL("image/png");img.alt="كارت المشاركة";$("card").replaceChildren(img);
+  const d=await dl;
+  if(!d){$("cardMsg").textContent="دوس مطوّل على الصورة أو خد سكرين شوت.";return}
+  c.toBlob(async b=>{try{await d.save({filename:"my-weeks.png",data:b});$("cardMsg").textContent="الكارت اتحفظ."}catch{$("cardMsg").textContent="ماتحفظش. دوس مطوّل على الصورة."}});
+};
+$("again").onclick=()=>location.reload();
+})();
+</script>
+</body>
+</html>
