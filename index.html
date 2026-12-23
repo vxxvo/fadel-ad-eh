@@ -2,6 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="description" content="اعرف وقتك رايح فين، وبطّل تأجّل الناس والحاجات اللي تهمك.">
+<meta property="og:title" content="فاضل اد ايه">
+<meta property="og:description" content="بطّل تأجّل الناس والحاجات اللي تهمك.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%8F%B3%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#000000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>فاضل اد ايه</title>
@@ -44,6 +49,7 @@ small{display:block;font-size:14px;color:var(--mute);margin-top:20px}
 #nav button{flex:1;max-width:200px;margin:0 4px;padding:10px;background:transparent;color:var(--mute)}#nav button[aria-current="page"]{background:var(--fg);color:var(--bg)}
 main{padding-bottom:90px}
 #yes{display:block;width:100%;margin:16px 0;padding:18px;font-size:24px}
+#items{list-style:none}#items li{border-bottom:1px solid var(--line);padding:16px 0}#items small{margin:0}#items button{font-size:15px;padding:6px 16px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -68,6 +74,7 @@ main{padding-bottom:90px}
 <section class="in"><h2>كارت للمشاركة</h2><button id="share">اعمل الكارت</button><div id="card"></div><p id="cardMsg" role="status"></p></section>
 </div>
 <section id="ch" hidden><h1>النهارده</h1><p>تحدي 12 أسبوع، حاجة واحدة كل أسبوع.</p><p id="chText"></p><div id="boxes" role="img"></div><div id="ideas"></div><textarea id="goal" rows="2" aria-label="هدف الأسبوع" placeholder="مثلًا: أكلم حد وحشني"></textarea><button id="save">التزم بيها</button><button id="yes">عملتها</button><button id="no" class="alt">ماعملتهاش</button><button id="reset" class="alt">تحدي جديد</button><p id="chMsg" role="status"></p></section>
+<section id="later"><h2>اللي أجلته</h2><p>اكتب الحاجة اللي بتقول عليها «من بكرة».</p><input id="lt" maxlength="80" aria-label="حاجة أجلتها" placeholder="مثلًا: أزور خالي"><button id="add">ضيفها</button><ul id="items"></ul><p id="lm" role="status"></p></section>
 </main>
 <nav id="nav" aria-label="أقسام التطبيق" hidden><button id="toHome">النهارده</button><button id="toLife">عمري</button><button id="again">بياناتي</button></nav>
 <script>
@@ -159,7 +166,7 @@ document.querySelectorAll(".in").forEach(el=>io.observe(el));
 
 const WEEK=6048e5;
 let list=[];
-try{list=JSON.parse(localStorage.getItem(KEY))||[];const o=localStorage.getItem("weekGoal");if(!list.length&&o)list=[{goal:o,start:Date.now(),done:null}]}catch{}
+try{const raw=localStorage.getItem(KEY),saved=JSON.parse(raw);list=Array.isArray(saved)?saved:[];const o=localStorage.getItem("weekGoal");if(raw===null&&o)list=[{goal:o,start:Date.now(),done:null}]}catch{}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(list))}catch{$("chMsg").textContent="المتصفح مش بيحفظ، اكتبها في ورقة."}};
 function challenge(){
   const last=list[list.length-1], open=last&&last.done===null;
@@ -175,7 +182,7 @@ $("save").onclick=()=>{const v=$("goal").value.trim();if(!v){$("chMsg").textCont
 const mark=d=>{list[list.length-1].done=d;$("chMsg").textContent=d?"برافو، مربع أخضر.":"مش مشكلة، الأسبوع الجاي فرصة.";store();challenge()};
 $("yes").onclick=()=>mark(true);$("no").onclick=()=>mark(false);
 $("reset").onclick=()=>{list=[];store();challenge()};
-$("home").prepend($("ch"));
+$("home").prepend($("ch"));$("ch").after($("later"));
 challenge();
 
 const dl=window.claude?.use?window.claude.use("downloads"):Promise.resolve(null);
@@ -235,7 +242,26 @@ document.querySelectorAll("#rates button").forEach(b=>b.onclick=()=>{
   try{localStorage.setItem("rates",JSON.stringify(rates));$("rateMsg").textContent="اتسجل."}catch{$("rateMsg").textContent="المتصفح مش بيحفظ التقييم."}
   paintHome();
 });
-const goHome=()=>{current("toHome");$("out").hidden=true;$("home").hidden=false;challenge();paintHome();scrollTo(0,0)};
+let later=[];
+try{const v=JSON.parse(localStorage.getItem("later"));if(Array.isArray(v))later=v.filter(x=>x&&typeof x.t==="string")}catch{}
+const keep=()=>{try{localStorage.setItem("later",JSON.stringify(later))}catch{$("lm").textContent="المتصفح مش بيحفظ."}};
+function paintLater(){
+  $("items").replaceChildren(...later.map((x,i)=>{
+    const li=document.createElement("li"), t=document.createElement("div"), d=document.createElement("small");
+    const n=Math.max(Math.floor((Date.now()-x.at)/864e5),0);
+    t.textContent=x.t;d.textContent=n===0?"ضفتها النهارده":n===1?"مستنية من يوم":n===2?"مستنية من يومين":n<11?`مستنية من ${n} أيام`:`مستنية من ${n} يوم`;
+    const btn=(label,fn)=>{const b=document.createElement("button");b.type="button";b.className="alt";b.textContent=label;b.onclick=fn;return b};
+    li.append(t,d,btn("خليها التزام",()=>{
+      if($("goal").hidden){$("lm").textContent="خلص التزامك الحالي الأول، أو استنى الأسبوع الجاي.";return}
+      $("goal").value=x.t;$("save").click();later.splice(i,1);keep();$("lm").textContent="";paintLater();scrollTo(0,0);
+    }),btn("خلصتها",()=>{later.splice(i,1);keep();$("lm").textContent="برافو، واحدة أقل.";paintLater()}));
+    return li;
+  }));
+}
+const addLater=()=>{const t=$("lt").value.trim();if(!t){$("lm").textContent="اكتب الحاجة الأول.";return}later.push({t,at:Date.now()});$("lt").value="";$("lm").textContent="";keep();paintLater()};
+$("add").onclick=addLater;
+$("lt").onkeydown=e=>{if(e.key==="Enter")addLater()};
+const goHome=()=>{paintLater();current("toHome");$("out").hidden=true;$("home").hidden=false;challenge();paintHome();scrollTo(0,0)};
 $("toHome").onclick=goHome;
 $("toLife").onclick=()=>{current("toLife");$("home").hidden=true;$("out").hidden=false;draw($("grid"));scrollTo(0,0)};
 $("cancel").onclick=()=>{
