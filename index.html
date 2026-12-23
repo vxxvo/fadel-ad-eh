@@ -50,6 +50,16 @@ small{display:block;font-size:14px;color:var(--mute);margin-top:20px}
 main{padding-bottom:90px}
 #yes{display:block;width:100%;margin:16px 0;padding:18px;font-size:24px}
 #items{list-style:none}#items li{border-bottom:1px solid var(--line);padding:16px 0}#items small{margin:0}#items button{font-size:15px;padding:6px 16px}
+#home section{background:#1c1c1e;border:0;border-radius:24px;padding:24px 20px;margin-top:14px}
+#home #dash{background:none;padding:28px 4px 4px;margin:0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+#home .tile{margin:0;padding:20px;border-radius:24px;background:#1c1c1e;color:var(--mute);white-space:normal;font-size:15px;line-height:1.5;text-align:start}
+.tile b{display:block;font-size:44px;line-height:1.3;color:var(--fg);font-variant-numeric:tabular-nums}
+#home .tile:first-child{grid-column:1/-1;background:linear-gradient(140deg,#3a0d0a,#1c1c1e 70%)}.tile:first-child b{font-size:clamp(72px,24vw,104px)}
+#home #boxes{display:none}#mini{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:8px}#mini u{aspect-ratio:1;border-radius:3px;background:#48484a}#mini u.y{background:#2da44e}#mini u.n{background:var(--hot)}
+button{transition:transform .15s}button:active{transform:scale(.96)}
+#home .alt{border-color:#48484a}#home input,#home textarea{background:#2c2c2e;border-color:#2c2c2e}#home #map button,#home #boxes i:not([class]),#home #boxes i[class=""]{background:#3a3a3c}
+#home #map button.r2{background:#2da44e}#home #map button.r1{background:#e3a008}#home #map button.r0{background:var(--hot)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -60,22 +70,25 @@ main{padding-bottom:90px}
   <section class="step"><p>فاضل اد ايه</p><h1>عمرك بيخلص وانت بتقول «من بكرة».</h1><p>اتولدت امتى؟</p><input id="dob" type="date" aria-label="تاريخ ميلادك"><button>التالي</button></section>
   <section class="step" hidden><h1>عايش فين؟</h1><select id="country" aria-label="البلد"></select><select id="sex" aria-label="النوع"><option value="0">ذكر</option><option value="1">أنثى</option></select><button>التالي</button></section>
   <section class="step" hidden><h1>وأهلك؟</h1><p>اكتب لكل واحد سنه وبتشوفه كام مرة. اللي عايز تعدّيه سيب خانتيه فاضيين.</p><h2>أبوك</h2><input id="dada" type="number" inputmode="numeric" placeholder="السن" aria-label="سن أبوك"><input id="dadv" type="number" inputmode="numeric" placeholder="بتشوفه كام مرة في الشهر؟" aria-label="مرات رؤية أبوك في الشهر"><h2>أمك</h2><input id="moma" type="number" inputmode="numeric" placeholder="السن" aria-label="سن أمك"><input id="momv" type="number" inputmode="numeric" placeholder="بتشوفها كام مرة في الشهر؟" aria-label="مرات رؤية أمك في الشهر"><button>وريني</button><button type="button" class="alt" id="skip">عدّي الاتنين</button></section>
-  <p><small>بياناتك بتتحفظ على جهازك بس.</small></p><button type="button" class="alt" id="cancel" hidden>إلغاء</button><p id="err" role="alert"></p>
+  <p><small>بياناتك بتتحفظ على جهازك بس.</small></p><button type="button" class="alt" id="have">معايا نسخة احتياطية</button><p id="bm0" role="status"></p><button type="button" class="alt" id="cancel" hidden>إلغاء</button><p id="err" role="alert"></p>
 </form>
 <div id="home" hidden>
-<section><h2>تقييم الأسبوع</h2><p>الأسبوع ده كان يستاهل؟</p><div id="rates"><button class="alt" data-r="2">أيوه</button><button class="alt" data-r="1">نص نص</button><button class="alt" data-r="0">لأ</button></div><p id="rateMsg" role="status"></p><input id="note" maxlength="140" placeholder="سطر عن الأسبوع ده" aria-label="سطر عن الأسبوع"><button id="saveNote">احفظ السطر</button><div id="map" aria-label="تقييم آخر 52 أسبوع"></div><p>دوس على أي مربع عشان تقرا سطره.</p><p id="peek" role="status"></p></section>
+<section id="dash"><p id="today"></p><h1>النهارده</h1><div class="hero"><div class="tiles"><button type="button" class="tile" data-go="ch"><span>تحدي 12 أسبوع</span><b id="k1"></b><i id="mini" aria-hidden="true"></i></button><button type="button" class="tile" data-go="rate"><b id="k2" style="color:#30d158"></b><span>تقييم آخر 4 أسابيع</span></button><button type="button" class="tile" data-go="later"><b id="k3" style="color:#0a84ff"></b><span>خلصت من المؤجل</span></button></div></div></section>
+<section id="rate"><h2>تقييم الأسبوع</h2><p>الأسبوع ده كان يستاهل؟</p><div id="rates"><button class="alt" data-r="2">أيوه</button><button class="alt" data-r="1">نص نص</button><button class="alt" data-r="0">لأ</button></div><p id="rateNext"></p><p id="rateMsg" role="status"></p><input id="note" maxlength="140" placeholder="سطر عن الأسبوع ده" aria-label="سطر عن الأسبوع"><button id="saveNote">احفظ السطر</button><div id="map" aria-label="تقييم آخر 52 أسبوع"></div><p>دوس على أي مربع عشان تقرا سطره.</p><p id="peek" role="status"></p></section>
 </div>
 <div id="out" hidden>
 <section class="in"><div class="big" id="pct"></div><h2 id="slap"></h2><p id="sub"></p><p id="lived"></p><div class="note" role="note"><b>الأعمار بيد الله وحده</b><p>الأرقام دي تقديرات إحصائية من متوسطات الأمم المتحدة، مش ميعادك ولا توقع لعمرك انت. الهدف إنك تقدّر وقتك، مش إنك تقلق.</p></div></section>
-<section class="in"><h2>حياتك بالأسابيع</h2><p>كل مربع أسبوع. الملوّن راح ومش راجع.</p><canvas id="grid" role="img"></canvas></section>
+<section class="in"><h2>حياتك بالأسابيع</h2><p>كل مربع أسبوع. الملوّن راح ومش راجع.</p><p><span style="color:#30d158">■</span> أسبوع يستاهل <span style="color:#ffd60a">■</span> نص نص <span style="color:#fff">■</span> لأ</p><canvas id="grid" role="img"></canvas><p id="gridPeek" role="status">قيّم أسابيعك وهتظهر هنا. دوس على مربع ملوّن تقرا سطره.</p></section>
 <section class="in" id="left"><h2>اللي فاضل على المتوسط</h2><div class="row" id="stats"></div><p style="margin-top:28px">وبيقل دلوقتي، بالثانية:</p><div class="num" id="tick"></div></section>
 <section class="in" id="parent" hidden><div id="pt"></div><p>ده تقدير على المتوسط مش حكم. والرقم ده في إيدك تزوده: كلّمهم النهارده.</p></section>
 <section class="in" id="phoneBox"><h2>وموبايلك بياخد اد ايه؟</h2><label for="hrs">ساعات في اليوم: <b id="h"></b></label><input id="hrs" type="range" min="1" max="12" value="4"><div class="num" id="phone"></div><p>من اللي فاضل، ليل ونهار في الشاشة.</p><label for="cut">هقلل الموبايل في اليوم: <b id="c"></b> ساعة</label><input id="cut" type="range" min="0" max="4" step="0.5" value="1"><div class="num" id="gain"></div><p id="books"></p></section>
 <section class="in"><h2>كارت للمشاركة</h2><button id="share">اعمل الكارت</button><div id="card"></div><p id="cardMsg" role="status"></p></section>
 </div>
-<section id="ch" hidden><h1>النهارده</h1><p>تحدي 12 أسبوع، حاجة واحدة كل أسبوع.</p><p id="chText"></p><div id="boxes" role="img"></div><div id="ideas"></div><textarea id="goal" rows="2" aria-label="هدف الأسبوع" placeholder="مثلًا: أكلم حد وحشني"></textarea><button id="save">التزم بيها</button><button id="yes">عملتها</button><button id="no" class="alt">ماعملتهاش</button><button id="reset" class="alt">تحدي جديد</button><p id="chMsg" role="status"></p></section>
+<section id="ch" hidden><h2>التزامك</h2><p>تحدي 12 أسبوع، حاجة واحدة كل أسبوع.</p><p id="chText"></p><div id="boxes" role="img"></div><div id="ideas"></div><textarea id="goal" rows="2" aria-label="هدف الأسبوع" placeholder="مثلًا: أكلم حد وحشني"></textarea><button id="save">التزم بيها</button><button id="yes">عملتها</button><button id="no" class="alt">ماعملتهاش</button><button id="reset" class="alt">تحدي جديد</button><p id="chMsg" role="status"></p></section>
 <section id="later"><h2>اللي أجلته</h2><p>اكتب الحاجة اللي بتقول عليها «من بكرة».</p><input id="lt" maxlength="80" aria-label="حاجة أجلتها" placeholder="مثلًا: أزور خالي"><button id="add">ضيفها</button><ul id="items"></ul><p id="lm" role="status"></p></section>
+<section id="backup"><h2>نسخة احتياطية</h2><p>بياناتك على جهازك بس. احفظ نسخة قبل ما تغيّر موبايلك أو تمسح المتصفح.</p><button id="exp">احفظ نسخة</button><button id="imp" class="alt">رجّع نسخة</button><button id="sure" hidden>استبدل بياناتي الحالية</button><p id="bm" role="status"></p></section>
 </main>
+<input id="file" type="file" accept=".json,application/json" hidden>
 <nav id="nav" aria-label="أقسام التطبيق" hidden><button id="toHome">النهارده</button><button id="toLife">عمري</button><button id="again">بياناتي</button></nav>
 <script>
 (()=>{
@@ -84,6 +97,12 @@ main{padding-bottom:90px}
 const DATA={"العالم":[71.2,76.4],"مصر":[70,74.4],"السعودية":[77.8,81.7],"الأردن":[76.2,80.6],"الجزائر":[75.5,78.3],"المغرب":[73.7,78.1]};
 const current=id=>document.querySelectorAll("#nav button").forEach(b=>b.id===id?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
 const KEY="challenge12", YEAR=31557600;
+const WEEK=6048e5;
+const weekNo=(t=Date.now())=>Math.floor((t-2*864e5)/WEEK);
+const nextSat=()=>"يوم السبت "+new Date((weekNo()+1)*WEEK+2*864e5).toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long"});
+let rates={};try{rates=JSON.parse(localStorage.getItem("rates"))||{}}catch{}
+let notes={};try{notes=JSON.parse(localStorage.getItem("notes"))||{}}catch{}
+const RATE=["#ffffff","#ffd60a","#30d158"];
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString("en-US");
 const steps=[...document.querySelectorAll(".step")];
@@ -132,6 +151,17 @@ function render(){
     const h=document.createElement("h2");
     h.textContent=yrs>0?`${name}: فاضلك ${see} حوالي ${fmt(yrs*12*d.v)} مرة.`:`${name}: كل مرة ${see} دلوقتي مكسب.`;
     $("pt").append(h);
+    if(yrs>0){
+      const b=document.createElement("button"), out=document.createElement("p"), more=fmt(yrs*12*(d.v+1));
+      b.type="button";b.className="alt";b.textContent="لو زودتها مرة في الشهر";b.setAttribute("aria-pressed","false");
+      out.setAttribute("role","status");
+      b.onclick=()=>{
+        const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);
+        b.textContent=on?"رجّع الرقم الحالي":"لو زودتها مرة في الشهر";
+        out.textContent=on?`هيبقوا حوالي ${more} مرة، يعني ${fmt(yrs*12)} مرة زيادة. القرار في إيدك.`:"";
+      };
+      $("pt").append(b,out);
+    }
   }
   $("parent").hidden=!$("pt").children.length;
   draw($("grid"));phone();
@@ -143,16 +173,16 @@ function render(){
   scrollTo(0,0);
 }
 
-function paint(g,x,y,w,hot,line){
+function paint(g,x,y,w,hot,line,mine){
   const cell=w/52, rows=Math.ceil(Math.max(s.life,s.age));
-  for(let i=0;i<rows*52;i++){g.fillStyle=i<s.age*52?hot:line;g.fillRect(x+w-(i%52+1)*cell,y+Math.floor(i/52)*cell,cell*.8,cell*.8)}
+  for(let i=0;i<rows*52;i++){const r=mine?rates[weekNo()-(Math.floor(s.age*52)-i)]:undefined;g.fillStyle=RATE[r]||(i<s.age*52?hot:line);g.fillRect(x+w-(i%52+1)*cell,y+Math.floor(i/52)*cell,cell*.8,cell*.8)}
   return rows*cell;
 }
 const color=n=>getComputedStyle(document.documentElement).getPropertyValue(n);
 function draw(c){
   const w=c.clientWidth, h=Math.ceil(Math.max(s.life,s.age))*w/52, d=devicePixelRatio||1;
   c.width=w*d;c.height=h*d;c.style.height=h+"px";
-  const g=c.getContext("2d");g.scale(d,d);paint(g,0,0,w,color("--hot"),color("--line"));
+  const g=c.getContext("2d");g.scale(d,d);paint(g,0,0,w,color("--hot"),color("--line"),true);
   c.setAttribute("aria-label",`عدى ${fmt(s.age*52)} أسبوع`);
 }
 function phone(){const h=+$("hrs").value;$("h").textContent=fmt(h);$("phone").textContent=fmt(s.left*h/24*12)+" شهر";$("cut").max=h;habit()}
@@ -164,17 +194,16 @@ addEventListener("resize",()=>s&&draw($("grid")));
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add("on")),{threshold:.1});
 document.querySelectorAll(".in").forEach(el=>io.observe(el));
 
-const WEEK=6048e5;
 let list=[];
 try{const raw=localStorage.getItem(KEY),saved=JSON.parse(raw);list=Array.isArray(saved)?saved:[];const o=localStorage.getItem("weekGoal");if(raw===null&&o)list=[{goal:o,start:Date.now(),done:null}]}catch{}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(list))}catch{$("chMsg").textContent="المتصفح مش بيحفظ، اكتبها في ورقة."}};
 function challenge(){
   const last=list[list.length-1], open=last&&last.done===null;
-  const wait=last&&!open?Math.ceil((last.start+WEEK-Date.now())/864e5):0, full=list.length>=12&&!open;
-  $("ideas").hidden=$("goal").hidden=$("save").hidden=open||wait>0||full;
+  const wait=!!last&&!open&&weekNo()<=weekNo(last.start), full=list.length>=12&&!open;
+  $("ideas").hidden=$("goal").hidden=$("save").hidden=open||wait||full;
   $("yes").hidden=$("no").hidden=!open;
   $("reset").hidden=!full;
-  $("chText").textContent=open?`أسبوع ${fmt(list.length)}: ${last.goal}`:full?`خلصت التحدي: نفذت ${fmt(list.filter(x=>x.done).length)} من 12.`:wait>0?`الأسبوع الجاي يفتح بعد ${wait===1?"يوم":wait===2?"يومين":fmt(wait)+" أيام"}.`:"حاجة واحدة صغيرة للأسبوع ده.";
+  $("chText").textContent=open?`أسبوع ${fmt(list.length)}: ${last.goal}`:full?`خلصت التحدي: نفذت ${fmt(list.filter(x=>x.done).length)} من 12.`:wait?`التزام الأسبوع الجاي يفتح ${nextSat()}.`:"حاجة واحدة صغيرة للأسبوع ده.";
   $("boxes").innerHTML=Array.from({length:12},(_,i)=>`<i class="${list[i]?.done===true?"y":list[i]?.done===false?"n":""}"></i>`).join("");
   $("boxes").setAttribute("aria-label",`نفذت ${list.filter(x=>x.done).length} من 12`);
 }
@@ -182,7 +211,7 @@ $("save").onclick=()=>{const v=$("goal").value.trim();if(!v){$("chMsg").textCont
 const mark=d=>{list[list.length-1].done=d;$("chMsg").textContent=d?"برافو، مربع أخضر.":"مش مشكلة، الأسبوع الجاي فرصة.";store();challenge()};
 $("yes").onclick=()=>mark(true);$("no").onclick=()=>mark(false);
 $("reset").onclick=()=>{list=[];store();challenge()};
-$("home").prepend($("ch"));$("ch").after($("later"));
+$("dash").after($("ch"));$("ch").after($("later"));
 challenge();
 
 const dl=window.claude?.use?window.claude.use("downloads"):Promise.resolve(null);
@@ -219,9 +248,6 @@ try{const u=JSON.parse(localStorage.getItem("profile"));if(u){
 }}catch{}
 
 for(let i=0;i<96;i++){const d=document.createElement("i");if(i<60)d.style.animationDelay=i*25+"ms";else d.style.animation="none";$("dots").append(d)}
-const weekNo=()=>Math.floor((Date.now()-2*864e5)/WEEK);
-let rates={};try{rates=JSON.parse(localStorage.getItem("rates"))||{}}catch{}
-let notes={};try{notes=JSON.parse(localStorage.getItem("notes"))||{}}catch{}
 $("saveNote").onclick=()=>{
   notes[weekNo()]=$("note").value.trim();
   try{localStorage.setItem("notes",JSON.stringify(notes));$("rateMsg").textContent="السطر اتحفظ."}catch{$("rateMsg").textContent="المتصفح مش بيحفظ."}
@@ -231,12 +257,13 @@ const IDEAS={"دينك":"أقرا ورد ثابت كل يوم","أهلك":"أق�
 for(const [k,v] of Object.entries(IDEAS)){const b=document.createElement("button");b.type="button";b.className="alt";b.textContent=k;b.onclick=()=>$("goal").value=v;$("ideas").append(b)}
 function paintHome(){
   const now=weekNo();
+  $("rateNext").textContent=`${rates[now]===undefined?"":"قيّمت الأسبوع ده. "}التقييم الجاي يفتح ${nextSat()}.`;
   $("map").innerHTML=Array.from({length:52},(_,i)=>{const r=rates[now-51+i];return `<button type="button" data-w="${now-51+i}" class="${[0,1,2].includes(r)?"r"+r:""}" aria-label="أسبوع ${fmt(i+1)}"></button>`}).join("");
   $("note").value=notes[now]||"";
   document.querySelectorAll("#rates button").forEach(b=>b.setAttribute("aria-pressed",rates[now]===+b.dataset.r));
 }
 document.querySelectorAll("#rates button").forEach(b=>b.onclick=()=>{
-  rates[weekNo()]=+b.dataset.r;
+  rates[weekNo()]=+b.dataset.r;setTimeout(paintHome);
   notes[weekNo()]=$("note").value.trim();
   try{localStorage.setItem("notes",JSON.stringify(notes))}catch{}
   try{localStorage.setItem("rates",JSON.stringify(rates));$("rateMsg").textContent="اتسجل."}catch{$("rateMsg").textContent="المتصفح مش بيحفظ التقييم."}
@@ -254,14 +281,59 @@ function paintLater(){
     li.append(t,d,btn("خليها التزام",()=>{
       if($("goal").hidden){$("lm").textContent="خلص التزامك الحالي الأول، أو استنى الأسبوع الجاي.";return}
       $("goal").value=x.t;$("save").click();later.splice(i,1);keep();$("lm").textContent="";paintLater();scrollTo(0,0);
-    }),btn("خلصتها",()=>{later.splice(i,1);keep();$("lm").textContent="برافو، واحدة أقل.";paintLater()}));
+    }),btn("خلصتها",()=>{later.splice(i,1);keep();finished++;try{localStorage.setItem("finished",finished)}catch{}$("lm").textContent="برافو، واحدة أقل.";paintLater()}));
     return li;
   }));
 }
 const addLater=()=>{const t=$("lt").value.trim();if(!t){$("lm").textContent="اكتب الحاجة الأول.";return}later.push({t,at:Date.now()});$("lt").value="";$("lm").textContent="";keep();paintLater()};
 $("add").onclick=addLater;
 $("lt").onkeydown=e=>{if(e.key==="Enter")addLater()};
-const goHome=()=>{paintLater();current("toHome");$("out").hidden=true;$("home").hidden=false;challenge();paintHome();scrollTo(0,0)};
+let finished=0;try{finished=+localStorage.getItem("finished")||0}catch{}
+function paintDash(){
+  const done=list.filter(x=>x.done).length, rated=[0,1,2,3].filter(i=>rates[weekNo()-i]!==undefined).length;
+  $("mini").replaceChildren(...Array.from({length:12},(_,n)=>{const q=document.createElement("u");q.className=list[n]?.done===true?"y":list[n]?.done===false?"n":"";return q}));
+  $("k1").textContent=`${done}/12`;$("k2").textContent=`${rated}/4`;$("k3").textContent=finished;
+  $("today").textContent=new Date().toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long",day:"numeric",month:"long"});
+}
+document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>$(t.dataset.go).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
+$("home").append($("backup"));
+$("grid").onclick=e=>{
+  const b=$("grid").getBoundingClientRect(), cell=b.width/52;
+  const i=Math.floor((e.clientY-b.top)/cell)*52+Math.floor((b.right-e.clientX)/cell), cur=Math.floor(s.age*52);
+  const near=Object.keys(rates).map(w=>({w,at:cur-(weekNo()-w)})).filter(x=>Math.abs(x.at-i)<=2).sort((a,b)=>Math.abs(a.at-i)-Math.abs(b.at-i))[0];
+  if(!near){$("gridPeek").textContent="مفيش تقييم في الأسبوع ده.";return}
+  const ago=weekNo()-near.w;
+  $("gridPeek").textContent=(ago?`من ${fmt(ago)} أسبوع: `:"الأسبوع ده: ")+(notes[near.w]||"مفيش سطر متسجل.");
+};
+const KEYS=["profile",KEY,"rates","notes","later","finished"];
+const isObj=v=>v&&typeof v==="object"&&!Array.isArray(v);
+const VALID={profile:v=>isObj(v)&&typeof v.dob==="string"&&typeof v.c==="string"&&v.c in DATA,[KEY]:Array.isArray,rates:isObj,notes:isObj,later:Array.isArray,finished:v=>typeof v==="number"};
+let pending=null;
+const say=t=>{$("bm").textContent=$("bm0").textContent=t};
+$("exp").onclick=async()=>{
+  try{
+    const data={};for(const k of KEYS){const v=localStorage.getItem(k);if(v!==null)data[k]=JSON.parse(v)}
+    const blob=new Blob([JSON.stringify({app:"fadel",version:1,data})],{type:"application/json"}), d=await dl;
+    if(d)await d.save({filename:"fadel-backup.json",data:blob});
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="fadel-backup.json";document.body.append(a);a.click();a.remove()}
+    say("دوّر على ملف fadel-backup.json في التنزيلات واحتفظ بيه.");
+  }catch{say("مقدرتش أحفظ النسخة.")}
+};
+const restore=()=>{try{for(const k of KEYS){if(k in pending)localStorage.setItem(k,JSON.stringify(pending[k]));else localStorage.removeItem(k)}localStorage.removeItem("weekGoal");location.reload()}catch{say("المتصفح مش بيحفظ، مقدرتش أرجّعها.")}};
+$("imp").onclick=$("have").onclick=()=>$("file").click();
+$("file").onchange=async()=>{
+  const f=$("file").files[0];$("file").value="";if(!f)return;
+  pending=null;$("sure").hidden=true;
+  try{
+    const j=JSON.parse(await f.text());
+    if(j.app!=="fadel"||!isObj(j.data)||!j.data.profile||!KEYS.every(k=>!(k in j.data)||VALID[k](j.data[k])))throw 0;
+    pending=j.data;
+  }catch{say("الملف ده مش نسخة صحيحة.");return}
+  if(s&&$("f").hidden){$("sure").hidden=false;say("ده هيمسح البيانات الحالية ويحط اللي في الملف.")}else restore();
+};
+$("sure").onclick=restore;
+for(const e of ["click","keyup"])$("home").addEventListener(e,()=>setTimeout(paintDash));
+const goHome=()=>{paintLater();setTimeout(paintDash,50);current("toHome");$("out").hidden=true;$("home").hidden=false;challenge();paintHome();scrollTo(0,0)};
 $("toHome").onclick=goHome;
 $("toLife").onclick=()=>{current("toLife");$("home").hidden=true;$("out").hidden=false;draw($("grid"));scrollTo(0,0)};
 $("cancel").onclick=()=>{
